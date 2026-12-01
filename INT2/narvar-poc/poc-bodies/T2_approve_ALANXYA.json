@@ -1,0 +1,11 @@
+{
+  "rma_number": "ALANXYA",
+  "items": [
+    {
+      "quantity": 1,
+      "status": "approved",
+      "item_sku": "MS2382447"
+    }
+  ],
+  "call_reference_id": "faaed860-eea9-407f-bab2-48fc0aefc517"
+}

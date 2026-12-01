@@ -1,0 +1,43 @@
+
+[1mCHECK_NAME[m                                                               [1mEXPECTED[m                                [1mACTUAL[m                                  [1mRESULT[m    
+________________________________________________________________________ _______________________________________ _______________________________________ _________ 
+P1  package spec and body VALID                                          2 VALID                                 2 VALID                                 PASS      
+P2  CALL_REFERENCE_UUID declared in the spec, DETERMINISTIC              YES                                     YES                                     PASS      
+V1  IR0000107  5318183-sb1.NS / 29804 = Python                           ba67d5fc-ea1a-559e-8442-5dedfcc44b15    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    PASS      
+V2  IR0000108  5318183-sb1.NS / 30306 = Python                           1a063027-a08a-532e-bc19-de4b621745f9    1a063027-a08a-532e-bc19-de4b621745f9    PASS      
+V3  IR0000112  5318183-sb1.NS / 31753 = Python                           68304a97-b9cd-5a9a-ab41-1822c4bc09c8    68304a97-b9cd-5a9a-ab41-1822c4bc09c8    PASS      
+V4  IR0000114  5318183-sb1.NS / 31854 = Python                           34b6f88e-df9e-5d97-a334-81e7d27cb6a5    34b6f88e-df9e-5d97-a334-81e7d27cb6a5    PASS      
+V5  IR0000115  5318183-sb1.NS / 31855 = Python                           48b5f8a9-9920-5d88-90da-d47a1d5ccf94    48b5f8a9-9920-5d88-90da-d47a1d5ccf94    PASS      
+V6  IR0000120  5318183-sb1.NS / 34607 = Python                           cc769f2a-e98b-50fc-a2f5-122a0710eff3    cc769f2a-e98b-50fc-a2f5-122a0710eff3    PASS      
+F1  IR0000107  lower case 8-4-4-4-12, version 5, variant 10xx            REGEXP_LIKE                             ba67d5fc-ea1a-559e-8442-5dedfcc44b15    PASS      
+F2  IR0000108  lower case 8-4-4-4-12, version 5, variant 10xx            REGEXP_LIKE                             1a063027-a08a-532e-bc19-de4b621745f9    PASS      
+F3  IR0000112  lower case 8-4-4-4-12, version 5, variant 10xx            REGEXP_LIKE                             68304a97-b9cd-5a9a-ab41-1822c4bc09c8    PASS      
+F4  IR0000114  lower case 8-4-4-4-12, version 5, variant 10xx            REGEXP_LIKE                             34b6f88e-df9e-5d97-a334-81e7d27cb6a5    PASS      
+F5  IR0000115  lower case 8-4-4-4-12, version 5, variant 10xx            REGEXP_LIKE                             48b5f8a9-9920-5d88-90da-d47a1d5ccf94    PASS      
+F6  IR0000120  lower case 8-4-4-4-12, version 5, variant 10xx            REGEXP_LIKE                             cc769f2a-e98b-50fc-a2f5-122a0710eff3    PASS      
+D1  6 test receipts -> 6 different UUIDs                                 6 distinct                              6 distinct                              PASS      
+S1  literals 5318183-sb1.NS / 29804 = Python (no land data used)         ba67d5fc-ea1a-559e-8442-5dedfcc44b15    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    PASS      
+A1  other NetSuite account 5318183.NS / 29804 = Python (another UUID)    d1668f37-d930-5fe9-9bb5-c1568118d5ad    d1668f37-d930-5fe9-9bb5-c1568118d5ad    PASS      
+N1  NULL SRC_SYSTEM_ID -> NULL                                           (null)                                  (null)                                  PASS      
+N2  NULL item receipt ID -> NULL                                         (null)                                  (null)                                  PASS      
+N3  both NULL -> NULL                                                    (null)                                  (null)                                  PASS      
+N4  blank SRC_SYSTEM_ID (spaces) -> NULL                                 (null)                                  (null)                                  PASS      
+TOTAL                                                                    21 checks                               21 passed, 0 failed                     PASS      
+
+22 rows selected. 
+
+
+   [1mID[m [1mTRANID[m          [1mITEM_RECEIPT_ID[m [1mSRC_SYSTEM_ID[m     [1mNVAR_LOAD_STATUS[m    [1mCALL_REFERENCE_ID[m                       [1mUUID_NEXT_PREP[m                          [1mNOTE[m                
+_____ ____________ __________________ _________________ ___________________ _______________________________________ _______________________________________ ___________________ 
+   27 IR0000084                 23185 5318183-sb1.NS    Hold                27ee5ded-e65c-52a1-8d75-5787252f47f9    27ee5ded-e65c-52a1-8d75-5787252f47f9    already the UUID    
+    3 IR0000107                 29804 5318183-sb1.NS    Hold                ba67d5fc-ea1a-559e-8442-5dedfcc44b15    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    already the UUID    
+    1 IR0000108                 30306 5318183-sb1.NS    Hold                1a063027-a08a-532e-bc19-de4b621745f9    1a063027-a08a-532e-bc19-de4b621745f9    already the UUID    
+    6 IR0000112                 31753 5318183-sb1.NS    Hold                68304a97-b9cd-5a9a-ab41-1822c4bc09c8    68304a97-b9cd-5a9a-ab41-1822c4bc09c8    already the UUID    
+    4 IR0000114                 31854 5318183-sb1.NS    Hold                34b6f88e-df9e-5d97-a334-81e7d27cb6a5    34b6f88e-df9e-5d97-a334-81e7d27cb6a5    already the UUID    
+    2 IR0000115                 31855 5318183-sb1.NS    Hold                48b5f8a9-9920-5d88-90da-d47a1d5ccf94    48b5f8a9-9920-5d88-90da-d47a1d5ccf94    already the UUID    
+    5 IR0000120                 34607 5318183-sb1.NS    Hold                cc769f2a-e98b-50fc-a2f5-122a0710eff3    cc769f2a-e98b-50fc-a2f5-122a0710eff3    already the UUID    
+   26 IR0000127                 81378 5318183-sb1.NS    Hold                ab4ca0a7-2b3b-562f-99eb-994223ae8aff    ab4ca0a7-2b3b-562f-99eb-994223ae8aff    already the UUID    
+
+8 rows selected. 
+
+

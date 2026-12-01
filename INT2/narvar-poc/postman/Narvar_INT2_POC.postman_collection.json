@@ -1,0 +1,449 @@
+{
+  "info": {
+    "name": "MonkeySports INT2 - Narvar API POC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "INT2 Narvar POC. Auth = same per-store credentials as INT1 (CONNECTION_CONFIG_LOOKUP in MS_DEV-NS90_COMMON): Authorization header = ACCESS_TOKEN, X-Narvar-Shop-Domain = ACCOUNT_ID. Run in order. New call_reference_id per approval test, except T5 (duplicate)."
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Step 1 - Find returns (read-only)",
+      "item": [
+        {
+          "name": "S1 - List recent returns",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Status:', pm.response.code, pm.response.status);",
+                  "['X-Rate-Limit-Limit','X-Rate-Limit-Remaining','X-Rate-Limit-Reset'].forEach(h => console.log(h + ':', pm.response.headers.get(h)));",
+                  "pm.test('Authenticated (not 401/403)', () => pm.expect(pm.response.code).to.not.be.oneOf([401,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{narvarAuthorization}}"
+              },
+              {
+                "key": "X-Narvar-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Same endpoint INT1 uses. Lists the store's returns updated since {{updatedSince}}. Pick rma_number + item SKU for the next steps.",
+            "url": {
+              "raw": "{{narvarBaseUrl}}/api/returns?updated_since={{updatedSince}}&per_page=10&page=1",
+              "host": [
+                "{{narvarBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "returns"
+              ],
+              "query": [
+                {
+                  "key": "updated_since",
+                  "value": "{{updatedSince}}"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 2 - Verify one return (read-only)",
+      "item": [
+        {
+          "name": "T0 - Return timeline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Status:', pm.response.code, pm.response.status);",
+                  "['X-Rate-Limit-Limit','X-Rate-Limit-Remaining','X-Rate-Limit-Reset'].forEach(h => console.log(h + ':', pm.response.headers.get(h)));",
+                  "pm.test('Authenticated (not 401/403)', () => pm.expect(pm.response.code).to.not.be.oneOf([401,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{narvarAuthorization}}"
+              },
+              {
+                "key": "X-Narvar-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Proves credentials + header for the approval host, and shows the current state of the return.",
+            "url": {
+              "raw": "{{narvarBaseUrl}}/api/v1/returns/{{rmaNumber}}/timeline_items",
+              "host": [
+                "{{narvarBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "returns",
+                "{{rmaNumber}}",
+                "timeline_items"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 3 - Approval (changes Narvar data)",
+      "item": [
+        {
+          "name": "T1 - Rejected line (no refund)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Status:', pm.response.code, pm.response.status);",
+                  "['X-Rate-Limit-Limit','X-Rate-Limit-Remaining','X-Rate-Limit-Reset'].forEach(h => console.log(h + ':', pm.response.headers.get(h)));",
+                  "pm.test('Authenticated (not 401/403)', () => pm.expect(pm.response.code).to.not.be.oneOf([401,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{narvarAuthorization}}"
+              },
+              {
+                "key": "X-Narvar-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Safe first approval: rejected = no refund, no restock. Record the full response body.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rma_number\": \"{{rmaNumber}}\",\n  \"call_reference_id\": \"POC-T1-{{rmaNumber}}\",\n  \"items\": [\n    {\n      \"item_sku\": \"{{itemSku}}\",\n      \"quantity\": 1,\n      \"status\": \"rejected\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{narvarBaseUrl}}/merchant/returns/approval",
+              "host": [
+                "{{narvarBaseUrl}}"
+              ],
+              "path": [
+                "merchant",
+                "returns",
+                "approval"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T1b - Timeline after T1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Status:', pm.response.code, pm.response.status);",
+                  "['X-Rate-Limit-Limit','X-Rate-Limit-Remaining','X-Rate-Limit-Reset'].forEach(h => console.log(h + ':', pm.response.headers.get(h)));",
+                  "pm.test('Authenticated (not 401/403)', () => pm.expect(pm.response.code).to.not.be.oneOf([401,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{narvarAuthorization}}"
+              },
+              {
+                "key": "X-Narvar-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Should show the rejection.",
+            "url": {
+              "raw": "{{narvarBaseUrl}}/api/v1/returns/{{rmaNumber}}/timeline_items",
+              "host": [
+                "{{narvarBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "returns",
+                "{{rmaNumber}}",
+                "timeline_items"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T5 - Duplicate of T1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Status:', pm.response.code, pm.response.status);",
+                  "['X-Rate-Limit-Limit','X-Rate-Limit-Remaining','X-Rate-Limit-Reset'].forEach(h => console.log(h + ':', pm.response.headers.get(h)));",
+                  "pm.test('Authenticated (not 401/403)', () => pm.expect(pm.response.code).to.not.be.oneOf([401,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{narvarAuthorization}}"
+              },
+              {
+                "key": "X-Narvar-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Same body and call_reference_id as T1. Narvar should ignore it - record the response.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rma_number\": \"{{rmaNumber}}\",\n  \"call_reference_id\": \"POC-T1-{{rmaNumber}}\",\n  \"items\": [\n    {\n      \"item_sku\": \"{{itemSku}}\",\n      \"quantity\": 1,\n      \"status\": \"rejected\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{narvarBaseUrl}}/merchant/returns/approval",
+              "host": [
+                "{{narvarBaseUrl}}"
+              ],
+              "path": [
+                "merchant",
+                "returns",
+                "approval"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T6 - Unknown RMA (error format)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Status:', pm.response.code, pm.response.status);",
+                  "['X-Rate-Limit-Limit','X-Rate-Limit-Remaining','X-Rate-Limit-Reset'].forEach(h => console.log(h + ':', pm.response.headers.get(h)));",
+                  "pm.test('Authenticated (not 401/403)', () => pm.expect(pm.response.code).to.not.be.oneOf([401,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{narvarAuthorization}}"
+              },
+              {
+                "key": "X-Narvar-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Non-existent rma_number. Record the error body.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rma_number\": \"POC-DOES-NOT-EXIST-0001\",\n  \"call_reference_id\": \"POC-T6-0001\",\n  \"items\": [\n    {\n      \"item_sku\": \"{{itemSku}}\",\n      \"quantity\": 1,\n      \"status\": \"rejected\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{narvarBaseUrl}}/merchant/returns/approval",
+              "host": [
+                "{{narvarBaseUrl}}"
+              ],
+              "path": [
+                "merchant",
+                "returns",
+                "approval"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T2 - Approved line (refund released)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Status:', pm.response.code, pm.response.status);",
+                  "['X-Rate-Limit-Limit','X-Rate-Limit-Remaining','X-Rate-Limit-Reset'].forEach(h => console.log(h + ':', pm.response.headers.get(h)));",
+                  "pm.test('Authenticated (not 401/403)', () => pm.expect(pm.response.code).to.not.be.oneOf([401,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{narvarAuthorization}}"
+              },
+              {
+                "key": "X-Narvar-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "SECOND return. approved = refund + restock in Shopify staging.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rma_number\": \"{{rmaNumber2}}\",\n  \"call_reference_id\": \"POC-T2-{{rmaNumber2}}\",\n  \"items\": [\n    {\n      \"item_sku\": \"{{itemSku2}}\",\n      \"quantity\": 1,\n      \"status\": \"approved\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{narvarBaseUrl}}/merchant/returns/approval",
+              "host": [
+                "{{narvarBaseUrl}}"
+              ],
+              "path": [
+                "merchant",
+                "returns",
+                "approval"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T4 - Partial receipt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('Status:', pm.response.code, pm.response.status);",
+                  "['X-Rate-Limit-Limit','X-Rate-Limit-Remaining','X-Rate-Limit-Reset'].forEach(h => console.log(h + ':', pm.response.headers.get(h)));",
+                  "pm.test('Authenticated (not 401/403)', () => pm.expect(pm.response.code).to.not.be.oneOf([401,403]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "{{narvarAuthorization}}"
+              },
+              {
+                "key": "X-Narvar-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Return with qty 2 on one SKU: 1 approved + 1 not_received.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rma_number\": \"{{rmaNumberPartial}}\",\n  \"call_reference_id\": \"POC-T4-{{rmaNumberPartial}}\",\n  \"items\": [\n    {\n      \"item_sku\": \"{{itemSkuPartial}}\",\n      \"quantity\": 1,\n      \"status\": \"approved\"\n    },\n    {\n      \"item_sku\": \"{{itemSkuPartial}}\",\n      \"quantity\": 1,\n      \"status\": \"not_received\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{narvarBaseUrl}}/merchant/returns/approval",
+              "host": [
+                "{{narvarBaseUrl}}"
+              ],
+              "path": [
+                "merchant",
+                "returns",
+                "approval"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

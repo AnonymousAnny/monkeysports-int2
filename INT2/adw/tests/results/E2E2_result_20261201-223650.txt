@@ -1,0 +1,19 @@
+
+   [1mID[m [1mNVAR_LOAD_STATUS[m    [1mCALL_REFERENCE_ID[m                       [1mNVAR_RESPONSE_ID[m                        [1mNVAR_SYNC_DATETIME[m                  [1mRETRY_COUNT[m [1mWORKER[m                                                       [1mPROC[m                      [1mRESP[m                                                            [1mERR[m    
+_____ ___________________ _______________________________________ _______________________________________ ________________________________ ______________ ____________________________________________________________ _________________________ _______________________________________________________________ ______ 
+    3 Success             ba67d5fc-ea1a-559e-8442-5dedfcc44b15    8a8808c0-cbce-473c-affd-6c5e42d48fe3    01-12-26 5:05:34.147908000 PM                 0 au4WKu2pEfGO7MOnEV7MIg-619688C4A136A8B5E063DE10000AB05C_1    a0i5Te2pEfG7ywO8occTIw    HTTP 200 OK; X-Request-ID 8a8808c0-cbce-473c-affd-6c5e42d48f           
+
+
+[1mJOB_NAME[m                                      [1mJOB_STATUS[m    [1mST[m             [1mSRC[m    [1mTGT[m 
+_____________________________________________ _____________ ___________ ______ ______ 
+ADW_Send_for_NVAR_ItemReceipt_Orchestrator    Success       15:57:44                  
+ADW_Send_for_NVAR_ItemReceipt_Worker          Success       15:57:45         1      1 
+ADW_Send_for_NVAR_ItemReceipt_Orchestrator    Success       17:05:32                  
+ADW_Send_for_NVAR_ItemReceipt_Worker          Success       17:05:33         1      1 
+
+
+   [1mELIGIBLE_NOW[m 
+_______________ 
+              0 
+
+

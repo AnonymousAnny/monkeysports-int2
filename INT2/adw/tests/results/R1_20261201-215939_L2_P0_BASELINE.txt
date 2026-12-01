@@ -1,0 +1,71 @@
+==== P0: dependent-integration row (expect exactly 1 row) ====
+
+[1mPARENT_DATA_DOMAIN[m    [1mDATA_DOMAIN[m        [1mSRC_SYSTEM_ID[m     [1mTGT_SYSTEM_ID[m            [1mSTATUS[m     [1mIS_ACTIVE[m    [1mINTEGRATION_CODE[m                 
+_____________________ __________________ _________________ ________________________ __________ ____________ ________________________________ 
+ItemReceipt           ItemReceiptLine    5318183-sb1.NS    monkey-sports-sbx.ADW    Success    true         NS_EXTR_TO_LAND_ADW_TRAN_LINE    
+
+==== E0: eligible to send (same rule as GET_ELIGIBLE_COUNT; must be 0) ====
+
+   [1mELIGIBLE_TO_SEND[m 
+___________________ 
+                  0 
+
+==== S0: prep headers by status ====
+
+[1mNVAR_LOAD_STATUS[m       [1mN[m [1mLAST_UPDATE_UTC[m                  
+___________________ ____ ________________________________ 
+Hold                   8 01-12-26 4:28:26.558194000 PM    
+
+==== B: headers and lines landed per run (6 test receipts) ====
+
+[1mWHAT[m       [1mLAND_DRIVER_ID[m                [1mN[m [1mFIRST_LANDED[m                     [1mLAST_LANDED[m                      
+__________ _________________________ _____ ________________________________ ________________________________ 
+headers    MDhuUu2kEfGcpusWuuQ_iQ        6 01-12-26 4:28:10.518000000 PM    01-12-26 4:28:10.518000000 PM    
+lines      MDhuUu2kEfGcpusWuuQ_iQ       14 01-12-26 4:28:12.699000000 PM    01-12-26 4:28:12.699000000 PM    
+
+==== B2: other item receipts landed (not the 6 test receipts) ====
+
+[1mLAND_DRIVER_ID[m               [1mN[m    [1mMIN_ID[m    [1mMAX_ID[m [1mLAST_LANDED[m                      
+_________________________ ____ _________ _________ ________________________________ 
+MDhuUu2kEfGcpusWuuQ_iQ       2     23185     81378 01-12-26 4:28:10.518000000 PM    
+
+==== R: prep run per receipt (after L3, prep_driver_id = landing instance ID; status must stay Hold) ====
+
+   [1mITEM_RECEIPT_ID[m [1mTRANID[m       [1mNVAR_LOAD_STATUS[m    [1mPREP_DRIVER_ID[m            [1mPREP_DATETIME[m                    [1mLAND_DRIVER_ID[m            [1mCALL_REFERENCE_ID[m                       
+__________________ ____________ ___________________ _________________________ ________________________________ _________________________ _______________________________________ 
+             23185 IR0000084    Hold                MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    MDhuUu2kEfGcpusWuuQ_iQ    27ee5ded-e65c-52a1-8d75-5787252f47f9    
+             29804 IR0000107    Hold                MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    MDhuUu2kEfGcpusWuuQ_iQ    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    
+             30306 IR0000108    Hold                MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    MDhuUu2kEfGcpusWuuQ_iQ    1a063027-a08a-532e-bc19-de4b621745f9    
+             31753 IR0000112    Hold                MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    MDhuUu2kEfGcpusWuuQ_iQ    68304a97-b9cd-5a9a-ab41-1822c4bc09c8    
+             31854 IR0000114    Hold                MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    MDhuUu2kEfGcpusWuuQ_iQ    34b6f88e-df9e-5d97-a334-81e7d27cb6a5    
+             31855 IR0000115    Hold                MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    MDhuUu2kEfGcpusWuuQ_iQ    48b5f8a9-9920-5d88-90da-d47a1d5ccf94    
+             34607 IR0000120    Hold                MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    MDhuUu2kEfGcpusWuuQ_iQ    cc769f2a-e98b-50fc-a2f5-122a0710eff3    
+             81378 IR0000127    Hold                MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    MDhuUu2kEfGcpusWuuQ_iQ    ab4ca0a7-2b3b-562f-99eb-994223ae8aff    
+
+8 rows selected. 
+
+==== H: landing headers' prep status (Success after a prep run) ====
+
+      [1mID[m [1mTRANID[m       [1mPREP_STATUS[m    [1mLAND_DRIVER_ID[m            [1mLAST_UPDATE_DATE[m                 
+________ ____________ ______________ _________________________ ________________________________ 
+   23185 IR0000084    Success        MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    
+   29804 IR0000107    Success        MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    
+   30306 IR0000108    Success        MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    
+   31753 IR0000112    Success        MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    
+   31854 IR0000114    Success        MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    
+   31855 IR0000115    Success        MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    
+   34607 IR0000120    Success        MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    
+   81378 IR0000127    Success        MDhuUu2kEfGcpusWuuQ_iQ    01-12-26 4:28:26.558194000 PM    
+
+8 rows selected. 
+
+==== D: status changes on the dependent row, last 30 minutes ====
+
+[1mVERSIONS_STARTTIME[m               [1mVERSIONS_OPERATION[m    [1mSTATUS[m        
+________________________________ _____________________ _____________ 
+                                                       Success       
+01-12-26 4:28:05.000000000 PM    U                     Ready         
+01-12-26 4:28:08.000000000 PM    U                     Processing    
+01-12-26 4:28:11.000000000 PM    U                     Success       
+
+

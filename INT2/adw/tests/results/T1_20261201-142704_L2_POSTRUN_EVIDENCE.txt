@@ -1,0 +1,74 @@
+==== X1: last 2 landing runs and every job-audit row each one drove (UTC) ====
+
+   [1mRN[m [1mRUN_ID[m                    [1mJOB_NAME[m                                  [1mPROCESS_ID[m                [1mJOB_STATUS[m    [1mJS[m                         [1mJE[m                            [1mSRC_N[m    [1mTGT_N[m [1mMSG[m                                                                       
+_____ _________________________ _________________________________________ _________________________ _____________ __________________________ __________________________ ________ ________ _________________________________________________________________________ 
+    1 vOCzwe1dEfG_bvHglGCnEA    NS2NVAR_ItemReceipt_Orchestrator          vOCzwe1dEfG_bvHglGCnEA    Success       2026-12-01 08:03:48.607    2026-12-01 08:04:15.484                                                                                                
+    1 vOCzwe1dEfG_bvHglGCnEA    NS_Extract_to_Land_ADW_Transaction        veRBKu1dEfG-zlMBGiohbQ    Success       2026-12-01 08:03:50.062    2026-12-01 08:03:59.655           8        8                                                                           
+    1 vOCzwe1dEfG_bvHglGCnEA    NS_Extract_to_Land_ADW_TransactionLine    w7AEbu1dEfG7ywO8occTIw    Success       2026-12-01 08:03:59.832    2026-12-01 08:04:04.274          16       16                                                                           
+    1 vOCzwe1dEfG_bvHglGCnEA    NS_Prepare_ADW_for_NVAR_ItemReceipt       zP11C-1dEfG7ywO8occTIw    Failed        2026-12-01 08:04:15.474    2026-12-01 08:04:16.293           8        0 MainScope fault : Stored procedure invocation error. Error while tryin    
+    2 puhNtefNEfG_bvHglGCnEA    NS2NVAR_ItemReceipt_Orchestrator          puhNtefNEfG_bvHglGCnEA    Success       2026-11-24 06:09:48.351    2026-11-24 06:09:51.275                                                                                                
+    2 puhNtefNEfG_bvHglGCnEA    NS_Extract_to_Land_ADW_Transaction        p19SqufNEfG7ywO8occTIw    Success       2026-11-24 06:09:48.939    2026-11-24 06:09:51.120           6        6                                                                           
+    2 puhNtefNEfG_bvHglGCnEA    NS_Extract_to_Land_ADW_TransactionLine    qMXn3efNEfG-zlMBGiohbQ    Success       2026-11-24 06:09:51.288    2026-11-24 06:09:55.540          14       14                                                                           
+
+7 rows selected. 
+
+==== X2: INT2 send integrations ever audited (must stay 0 rows) ====
+
+
+0 rows selected. 
+
+==== X3: timing per run (seconds, UTC). Pass: wait_after_hdr_s >= 15, lines_before_prep = YES, landing_after_lines = YES ====
+
+   [1mRN[m [1mRUN_ID[m                    [1mRUN_STATUS[m       [1mN_HDR_JOBS[m    [1mN_LINE_JOBS[m    [1mN_PREP_JOBS[m [1mHDR_PID[m                   [1mLINE_PID[m                  [1mPREP_PID[m                  [1mPREP_STATUS[m       [1mRUN_S[m    [1mWAIT_AFTER_HDR_S[m [1mLINES_BEFORE_PREP[m    [1mLANDING_AFTER_LINES[m    
+_____ _________________________ _____________ _____________ ______________ ______________ _________________________ _________________________ _________________________ ______________ ________ ___________________ ____________________ ______________________ 
+    1 vOCzwe1dEfG_bvHglGCnEA    Success                   1              1              1 veRBKu1dEfG-zlMBGiohbQ    w7AEbu1dEfG7ywO8occTIw    zP11C-1dEfG7ywO8occTIw    Failed             26.9                15.8 YES                  YES                    
+    2 puhNtefNEfG_bvHglGCnEA    Success                   1              1              0 p19SqufNEfG7ywO8occTIw    qMXn3efNEfG-zlMBGiohbQ                                                  2.9                 0.2 n/a                  NO                     
+
+2 rows selected. 
+
+==== X4: prep headers vs the newest run. Pass: 6 rows Hold, every *_ok = Y, recv = from_run, wid NULL, rc 0 ====
+
+   [1mITEM_RECEIPT_ID[m [1mTRANID[m       [1mST[m      [1mPREP_DRV_OK[m    [1mLAND_DRV_OK[m    [1mPREP_PID_OK[m    [1mHDR_PID_OK[m    [1mUUID_OK[m       [1mRECV[m    [1mFROM_RUN[m    [1mLANDED_BEFORE_PREP[m    [1mWITH_STATUS[m [1mWID[m       [1mRC[m [1mPDT[m                        [1mREASON[m                                                          
+__________________ ____________ _______ ______________ ______________ ______________ _____________ __________ _______ ___________ _____________________ ______________ ______ _____ __________________________ _______________________________________________________________ 
+             29804 IR0000107    Hold    N              N              N              N             N                1           0                     0              0            0 2026-11-30 09:37:52.849    Narvar RMA number missing; Narvar store missing; Line status    
+             30306 IR0000108    Hold    N              N              N              N             N                1           0                     0              0            0 2026-11-30 09:37:52.849    Narvar RMA number missing; Narvar store missing; Line status    
+             31753 IR0000112    Hold    N              N              N              N             N                3           0                     0              0            0 2026-11-30 09:37:52.849    Narvar RMA number missing; Narvar store missing; Line status    
+             31854 IR0000114    Hold    N              N              N              N             N                3           0                     0              0            0 2026-11-30 09:37:52.849    Narvar RMA number missing; Narvar store missing; Line status    
+             31855 IR0000115    Hold    N              N              N              N             N                5           0                     0              0            0 2026-11-30 09:37:52.849    Narvar RMA number missing; Narvar store missing; Line status    
+             34607 IR0000120    Hold    N              N              N              N             N                1           0                     0              0            0 2026-11-30 09:37:52.849    Narvar RMA number missing; Narvar store missing; Line status    
+
+6 rows selected. 
+
+==== X5: query D with SCN and XID, 90-minute window (expect one Ready > Processing > Success cycle per page per run, nothing else) ====
+
+[1mVST[m                       [1mVERSIONS_STARTSCN[m [1mVET[m                    [1mXID[m                 [1mOP[m    [1mSTATUS[m        [1mIS_ACTIVE[m    [1mERR[m    
+______________________ ____________________ ______________________ ___________________ _____ _____________ ____________ ______ 
+                                            2026-12-01 08:03:48                              Success       true                
+2026-12-01 08:03:48          51310807575155 2026-12-01 08:03:57    10000E00A8330000    U     Ready         true                
+2026-12-01 08:03:57          51310807726546 2026-12-01 08:04:03    180001008F3E0000    U     Processing    true                
+2026-12-01 08:04:03          51310807784083                        1A00140051020000    U     Success       true                
+
+4 rows selected. 
+
+==== X6: watermark untouched (sc14 must stay false while the override is on): expect 0 ====
+
+   [1mITEMRECEIPT_WATERMARK_ROWS[m 
+_____________________________ 
+                            0 
+
+1 row selected. 
+
+==== X7: T2b without the package: call_reference_id recomputed in plain SQL (RFC 9562 v5) and vs Python ====
+
+   [1mITEM_RECEIPT_ID[m [1mTRANID[m       [1mST[m      [1mCRID[m     [1mSQL_UUID[m                                [1mPY_UUID[m                                 [1mT2B[m     
+__________________ ____________ _______ ________ _______________________________________ _______________________________________ _______ 
+             29804 IR0000107    Hold    29804    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    FAIL    
+             30306 IR0000108    Hold    30306    1a063027-a08a-532e-bc19-de4b621745f9    1a063027-a08a-532e-bc19-de4b621745f9    FAIL    
+             31753 IR0000112    Hold    31753    68304a97-b9cd-5a9a-ab41-1822c4bc09c8    68304a97-b9cd-5a9a-ab41-1822c4bc09c8    FAIL    
+             31854 IR0000114    Hold    31854    34b6f88e-df9e-5d97-a334-81e7d27cb6a5    34b6f88e-df9e-5d97-a334-81e7d27cb6a5    FAIL    
+             31855 IR0000115    Hold    31855    48b5f8a9-9920-5d88-90da-d47a1d5ccf94    48b5f8a9-9920-5d88-90da-d47a1d5ccf94    FAIL    
+             34607 IR0000120    Hold    34607    cc769f2a-e98b-50fc-a2f5-122a0710eff3    cc769f2a-e98b-50fc-a2f5-122a0710eff3    FAIL    
+
+6 rows selected. 
+
+

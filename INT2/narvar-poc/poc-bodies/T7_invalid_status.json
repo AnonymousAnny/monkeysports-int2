@@ -1,0 +1,11 @@
+{
+  "rma_number": "POC-DOES-NOT-EXIST-0002",
+  "items": [
+    {
+      "quantity": 1,
+      "status": "not_a_valid_status",
+      "item_sku": "MS2382461"
+    }
+  ],
+  "call_reference_id": "5df71070-0f00-4b45-905f-bda5f9d2b5b3"
+}

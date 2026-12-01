@@ -1,0 +1,229 @@
+old:DECLARE
+    c_header_ext CONSTANT VARCHAR2(100) := '5318183-sb1.NS.ItemReceipt_29804_monkey-sports-sbx.ADW';
+    c_line_ext   CONSTANT VARCHAR2(100) := '5318183-sb1.NS.ItemReceiptLine_29804_1_monkey-sports-sbx.ADW';
+    c_tgt        CONSTANT VARCHAR2(100) := 'monkey-sports-sbx.ADW';
+    c_status     CONSTANT VARCHAR2(50)  := '&LINE_STATUS';
+    v_header_id  NUMBER;
+    v_line_id    NUMBER;
+    v_count      NUMBER;
+    v_uuid       VARCHAR2(100);
+BEGIN
+    IF c_status IS NULL OR c_status NOT IN ('rejected', 'approved') THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: LINE_STATUS must be rejected or approved, not "'
+            || c_status || '". Nothing changed.');
+    END IF;
+
+    SELECT COUNT(*), MAX(id)
+    INTO   v_count, v_header_id
+    FROM   NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT
+    WHERE  tranid = 'IR0000107'
+    OR     external_id = c_header_ext;
+
+    IF v_count <> 1 THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: ' || v_count
+            || ' prep headers for IR0000107 (expect 1). Nothing changed.');
+    END IF;
+
+    /* the lines the worker would send (quantity > 0): exactly 1, the expected one */
+    SELECT COUNT(*),
+           MAX(CASE WHEN external_id = c_line_ext AND line_source = 'RECEIVED' AND quantity = 1 THEN id END)
+    INTO   v_count, v_line_id
+    FROM   NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT_LINE
+    WHERE  header_id = v_header_id
+    AND    NVL(quantity, 0) > 0;
+
+    IF v_count <> 1 OR v_line_id IS NULL THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: prep header ' || v_header_id || ' has ' || v_count
+            || ' line(s) to send; expect only ' || c_line_ext || ' (RECEIVED, quantity 1). Nothing changed.');
+    END IF;
+
+    UPDATE /*+ NO_PARALLEL DISABLE_PARALLEL_DML */ NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT
+    SET    rma_number          = '77KWNE5',
+           store_name          = 'hockey-monkey-us-staging',
+           shop_domain         = 'hockey-monkey-us-staging.myshopify.com',
+           /* D-UUID, never 29804: expect ba67d5fc-ea1a-559e-8442-5dedfcc44b15 */
+           call_reference_id   = NS90_NS_STAGING.NS2NVAR_LAND_TO_PREP_ITEMRECEIPT_PKG.call_reference_uuid(src_system_id, item_receipt_id),
+           nvar_load_status    = 'Ready to Sync',
+           nvar_load_error_msg = NULL,
+           retry_count         = 0,
+           next_retry_date     = NULL,
+           nvar_load_worker_id = NULL,
+           comments            = 'TEST WORKAROUND 2026-11-30: pointed at Narvar 77KWNE5 / MS2382461 for the E2E send test',
+           last_update_date    = SYS_EXTRACT_UTC(SYSTIMESTAMP)
+    WHERE  id = v_header_id
+    AND    external_id = c_header_ext
+    AND    tranid = 'IR0000107'
+    AND    tgt_system_id = c_tgt
+    AND    nvar_load_status IN ('Hold', 'Ready to Sync');
+
+    IF SQL%ROWCOUNT <> 1 THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: prep header ' || v_header_id || ' not updated: it must be '
+            || c_header_ext || ' for ' || c_tgt || ', Hold or Ready to Sync. Nothing changed.');
+    END IF;
+
+    UPDATE /*+ NO_PARALLEL DISABLE_PARALLEL_DML */ NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT_LINE
+    SET    item_sku         = 'MS2382461',
+           status           = c_status,
+           last_update_date = SYS_EXTRACT_UTC(SYSTIMESTAMP)
+    WHERE  id = v_line_id
+    AND    header_id = v_header_id
+    AND    external_id = c_line_ext;
+
+    IF SQL%ROWCOUNT <> 1 THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: line ' || c_line_ext || ' not updated. Nothing changed.');
+    END IF;
+
+    /* before the commit: the header holds a UUIDv5 (not 29804) and is the only eligible row */
+    SELECT call_reference_id
+    INTO   v_uuid
+    FROM   NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT
+    WHERE  id = v_header_id;
+
+    IF v_uuid IS NULL
+       OR NOT REGEXP_LIKE(v_uuid, '^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$', 'c') THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: call_reference_id "' || v_uuid || '" is not a UUIDv5. Nothing changed.');
+    END IF;
+
+    NS90_NVAR_PREPARED.PREP_TO_NVAR_ITEM_RECEIPT_PKG.GET_ELIGIBLE_COUNT(c_tgt, v_count);
+    IF v_count <> 1 THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: ' || v_count || ' rows would be eligible for ' || c_tgt
+            || ' (expect only IR0000107) and the send takes them all. Nothing changed.');
+    END IF;
+
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Setup done: prep header ' || v_header_id || ' (IR0000107) Ready to Sync, call_reference_id '
+        || v_uuid || '; line ' || v_line_id || ' = MS2382461 x 1, ' || c_status || '.');
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        RAISE;
+END;
+
+new:DECLARE
+    c_header_ext CONSTANT VARCHAR2(100) := '5318183-sb1.NS.ItemReceipt_29804_monkey-sports-sbx.ADW';
+    c_line_ext   CONSTANT VARCHAR2(100) := '5318183-sb1.NS.ItemReceiptLine_29804_1_monkey-sports-sbx.ADW';
+    c_tgt        CONSTANT VARCHAR2(100) := 'monkey-sports-sbx.ADW';
+    c_status     CONSTANT VARCHAR2(50)  := 'rejected';
+    v_header_id  NUMBER;
+    v_line_id    NUMBER;
+    v_count      NUMBER;
+    v_uuid       VARCHAR2(100);
+BEGIN
+    IF c_status IS NULL OR c_status NOT IN ('rejected', 'approved') THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: LINE_STATUS must be rejected or approved, not "'
+            || c_status || '". Nothing changed.');
+    END IF;
+
+    SELECT COUNT(*), MAX(id)
+    INTO   v_count, v_header_id
+    FROM   NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT
+    WHERE  tranid = 'IR0000107'
+    OR     external_id = c_header_ext;
+
+    IF v_count <> 1 THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: ' || v_count
+            || ' prep headers for IR0000107 (expect 1). Nothing changed.');
+    END IF;
+
+    /* the lines the worker would send (quantity > 0): exactly 1, the expected one */
+    SELECT COUNT(*),
+           MAX(CASE WHEN external_id = c_line_ext AND line_source = 'RECEIVED' AND quantity = 1 THEN id END)
+    INTO   v_count, v_line_id
+    FROM   NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT_LINE
+    WHERE  header_id = v_header_id
+    AND    NVL(quantity, 0) > 0;
+
+    IF v_count <> 1 OR v_line_id IS NULL THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: prep header ' || v_header_id || ' has ' || v_count
+            || ' line(s) to send; expect only ' || c_line_ext || ' (RECEIVED, quantity 1). Nothing changed.');
+    END IF;
+
+    UPDATE /*+ NO_PARALLEL DISABLE_PARALLEL_DML */ NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT
+    SET    rma_number          = '77KWNE5',
+           store_name          = 'hockey-monkey-us-staging',
+           shop_domain         = 'hockey-monkey-us-staging.myshopify.com',
+           /* D-UUID, never 29804: expect ba67d5fc-ea1a-559e-8442-5dedfcc44b15 */
+           call_reference_id   = NS90_NS_STAGING.NS2NVAR_LAND_TO_PREP_ITEMRECEIPT_PKG.call_reference_uuid(src_system_id, item_receipt_id),
+           nvar_load_status    = 'Ready to Sync',
+           nvar_load_error_msg = NULL,
+           retry_count         = 0,
+           next_retry_date     = NULL,
+           nvar_load_worker_id = NULL,
+           comments            = 'TEST WORKAROUND 2026-11-30: pointed at Narvar 77KWNE5 / MS2382461 for the E2E send test',
+           last_update_date    = SYS_EXTRACT_UTC(SYSTIMESTAMP)
+    WHERE  id = v_header_id
+    AND    external_id = c_header_ext
+    AND    tranid = 'IR0000107'
+    AND    tgt_system_id = c_tgt
+    AND    nvar_load_status IN ('Hold', 'Ready to Sync');
+
+    IF SQL%ROWCOUNT <> 1 THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: prep header ' || v_header_id || ' not updated: it must be '
+            || c_header_ext || ' for ' || c_tgt || ', Hold or Ready to Sync. Nothing changed.');
+    END IF;
+
+    UPDATE /*+ NO_PARALLEL DISABLE_PARALLEL_DML */ NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT_LINE
+    SET    item_sku         = 'MS2382461',
+           status           = c_status,
+           last_update_date = SYS_EXTRACT_UTC(SYSTIMESTAMP)
+    WHERE  id = v_line_id
+    AND    header_id = v_header_id
+    AND    external_id = c_line_ext;
+
+    IF SQL%ROWCOUNT <> 1 THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: line ' || c_line_ext || ' not updated. Nothing changed.');
+    END IF;
+
+    /* before the commit: the header holds a UUIDv5 (not 29804) and is the only eligible row */
+    SELECT call_reference_id
+    INTO   v_uuid
+    FROM   NS90_NVAR_PREPARED.NVAR_PREP_ITEM_RECEIPT
+    WHERE  id = v_header_id;
+
+    IF v_uuid IS NULL
+       OR NOT REGEXP_LIKE(v_uuid, '^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$', 'c') THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: call_reference_id "' || v_uuid || '" is not a UUIDv5. Nothing changed.');
+    END IF;
+
+    NS90_NVAR_PREPARED.PREP_TO_NVAR_ITEM_RECEIPT_PKG.GET_ELIGIBLE_COUNT(c_tgt, v_count);
+    IF v_count <> 1 THEN
+        RAISE_APPLICATION_ERROR(-20000, 'STOP: ' || v_count || ' rows would be eligible for ' || c_tgt
+            || ' (expect only IR0000107) and the send takes them all. Nothing changed.');
+    END IF;
+
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Setup done: prep header ' || v_header_id || ' (IR0000107) Ready to Sync, call_reference_id '
+        || v_uuid || '; line ' || v_line_id || ' = MS2382461 x 1, ' || c_status || '.');
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        RAISE;
+END;
+Setup done: prep header 3 (IR0000107) Ready to Sync, call_reference_id ba67d5fc-ea1a-559e-8442-5dedfcc44b15; line 64 = MS2382461 x 1, rejected.
+
+
+PL/SQL procedure successfully completed.
+
+Eligible rows for monkey-sports-sbx.ADW: 1 (expect 1)
+
+
+PL/SQL procedure successfully completed.
+
+
+   [1mID[m [1mTRANID[m       [1mNVAR_LOAD_STATUS[m    [1mCONNECTION_SYSTEM_ID[m             [1mNARVAR_PAYLOAD[m                                                                                                                                             
+_____ ____________ ___________________ ________________________________ __________________________________________________________________________________________________________________________________________________________ 
+    3 IR0000107    Ready to Sync       hockey-monkey-us-staging.NVAR    {"rma_number":"77KWNE5","call_reference_id":"ba67d5fc-ea1a-559e-8442-5dedfcc44b15","items":[{"item_sku":"MS2382461","quantity":1,"status":"rejected"}]}    
+
+
+[1mCHECK_NAME[m                                                                                  [1mACTUAL[m                                                              [1mRESULT[m                   
+___________________________________________________________________________________________ ___________________________________________________________________ ________________________ 
+H1  exactly 1 prep header for IR0000107, with the EXTERNAL_ID above                         1 found: 5318183-sb1.NS.ItemReceipt_29804_monkey-sports-sbx.ADW     PASS                     
+H2  Ready to Sync for monkey-sports-sbx.ADW, rma 77KWNE5, store hockey-monkey-us-staging    Ready to Sync / 77KWNE5 / hockey-monkey-us-staging.myshopify.com    PASS                     
+H3  call_reference_id = UUIDv5 of 5318183-sb1.NS / 29804 (not 29804)                        ba67d5fc-ea1a-559e-8442-5dedfcc44b15                                PASS                     
+L1  exactly 1 line to send: the line above, MS2382461 x 1, rejected or approved             1 line(s): MS2382461 x 1 rejected                                   PASS                     
+E1  no other prep header for monkey-sports-sbx.ADW is Ready to Sync, Retry or Processing    0 other(s)                                                          PASS                     
+VERDICT                                                                                     5 of 5 checks passed                                                READY: start the send    
+
+6 rows selected. 
+
+

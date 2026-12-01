@@ -1,0 +1,45 @@
+==== X1: every dependent-row version in the window (all rows, no driver filter) ====
+
+[1mVS[m                     [1mOP[m    [1mDRIVER_DATA_DOMAIN[m    [1mSTATUS[m       [1mERR_LEN[m 
+______________________ _____ _____________________ _________ __________ 
+2026-12-01 08:13:51    U     SalesOrder            Ready            789 
+2026-12-01 08:28:51    U     SalesOrder            Ready            789 
+2026-12-01 08:43:48    U     SalesOrder            Ready            789 
+
+3 rows selected. 
+
+==== X2: audit rows started in the window, with the job that drove them ====
+
+     [1mID[m [1mJOB_NAME[m                              [1mPROCESS_ID[m                [1mDRIVER_ID[m                 [1mDRV_JOB[m                          [1mJOB_STATUS[m    [1mST[m                        [1mSRC_RECORD_COUNT[m    [1mTGT_SUCCESS_RECORD_COUNT[m 
+_______ _____________________________________ _________________________ _________________________ ________________________________ _____________ ______________________ ___________________ ___________________________ 
+   4077 NS2MS_SalesOrder_Orchestrator         FtDzjO1dEfGcpusWuuQ_iQ    FtDzjO1dEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator    Success       2026-12-01 08:13:50                                                    
+   4078 NS_Extract_to_Land_ADW_Transaction    JH20We1fEfG7ywO8occTIw    FtDzjO1dEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator    Success       2026-12-01 08:13:51                      0                           0 
+   4079 NS2MS_SalesOrder_Orchestrator         LuVIRe1fEfGcpusWuuQ_iQ    LuVIRe1fEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator    Success       2026-12-01 08:28:51                                                    
+   4080 NS_Extract_to_Land_ADW_Transaction    PSXkUO1hEfG-zlMBGiohbQ    LuVIRe1fEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator    Success       2026-12-01 08:28:52                      0                           0 
+   4081 NS2MS_SalesOrder_Orchestrator         R5Txru1hEfGcpusWuuQ_iQ    R5Txru1hEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator    Success       2026-12-01 08:43:50                                                    
+   4082 NS_Extract_to_Land_ADW_Transaction    VTtwY-1jEfG7ywO8occTIw    R5Txru1hEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator    Success       2026-12-01 08:43:51                      0                           0 
+
+6 rows selected. 
+
+==== X3: land rows (headers and lines) touched in the window, by key domain and driver job ====
+
+
+0 rows selected. 
+
+==== X4: watermark rows for ItemReceipt (expect 0 while the override flags are on) ====
+
+   [1mITEMRECEIPT_WATERMARK_ROWS[m 
+_____________________________ 
+                            0 
+
+1 row selected. 
+
+==== X5: eligible to send (must stay 0) ====
+
+   [1mELIGIBLE_TO_SEND[m 
+___________________ 
+                  0 
+
+1 row selected. 
+
+

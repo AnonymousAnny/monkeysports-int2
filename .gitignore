@@ -1,0 +1,25 @@
+# --- Never commit: credentials, encrypted connection settings, client/third-party material ---
+# OIC exports (CAR/IAR) carry encrypted ConnectionStrings and csf keys; Stussy CARs are another client's code
+*.car
+*.iar
+# OIC flow logs: the landing logger records the NetSuite accessToken
+**/flow-log-*.json
+# Client documents and raw inputs (IDD, FLM, exports, Excel extracts) - shared separately, not via git
+reference/uploads/
+# Raw design-chat history (may contain pasted secrets); its decisions are summarised in HANDOFF.md
+reference/claude-ai-chat/
+# Rollback material from the 1.0 release (CARs + read-only flow extracts)
+INT2/docs/rollback/
+# Local tool state
+**/int2-narvar/
+*.dpapi
+.claude/settings.local.json
+# OS / editor noise
+Thumbs.db
+.DS_Store
+~$*
+*.tmp
+node_modules/
+__pycache__/
+.venv/
+venv/

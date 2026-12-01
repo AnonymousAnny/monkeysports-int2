@@ -1,0 +1,95 @@
+==== X1: every dependent-row version in the window (all rows, no driver filter) ====
+
+[1mVS[m                     [1mOP[m    [1mDRIVER_DATA_DOMAIN[m    [1mSTATUS[m           [1mERR_LEN[m 
+______________________ _____ _____________________ _____________ __________ 
+2026-12-01 15:58:49    U     SalesOrder            Ready                789 
+2026-12-01 16:13:48    U     SalesOrder            Ready                789 
+2026-12-01 16:28:05    U     ItemReceipt           Ready                    
+2026-12-01 16:28:08    U     ItemReceipt           Processing               
+2026-12-01 16:28:11    U     ItemReceipt           Success                  
+2026-12-01 16:28:51    U     SalesOrder            Ready                789 
+
+6 rows selected. 
+
+==== X2: audit rows started in the window, with the job that drove them ====
+
+     [1mID[m [1mJOB_NAME[m                                             [1mPROCESS_ID[m                [1mDRIVER_ID[m                 [1mDRV_JOB[m                                       [1mJOB_STATUS[m    [1mST[m                        [1mSRC_RECORD_COUNT[m    [1mTGT_SUCCESS_RECORD_COUNT[m 
+_______ ____________________________________________________ _________________________ _________________________ _____________________________________________ _____________ ______________________ ___________________ ___________________________ 
+   4143 ADW_Send_for_NVAR_ItemReceipt_Orchestrator           8dhmve2fEfG-zlMBGiohbQ    8dhmve2fEfG-zlMBGiohbQ    ADW_Send_for_NVAR_ItemReceipt_Orchestrator    Success       2026-12-01 15:57:44                                                    
+   4144 ADW_Send_for_NVAR_ItemReceipt_Worker                 8osUeO2fEfGO7MOnEV7MIg    8dhmve2fEfG-zlMBGiohbQ    ADW_Send_for_NVAR_ItemReceipt_Orchestrator    Success       2026-12-01 15:57:45                      1                           1 
+   4145 NS2MS_SalesOrder_Orchestrator                        C2Rj1u2eEfGcpusWuuQ_iQ    C2Rj1u2eEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator                 Success       2026-12-01 15:58:51                                                    
+   4146 NS_Extract_to_Land_ADW_Transaction                   GiIe6u2gEfG7ywO8occTIw    C2Rj1u2eEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator                 Success       2026-12-01 15:58:51                      0                           0 
+   4147 NS2MS_SalesOrder_Orchestrator                        JCp7mO2gEfGcpusWuuQ_iQ    JCp7mO2gEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator                 Success       2026-12-01 16:13:50                                                    
+   4148 NS_Extract_to_Land_ADW_Transaction                   Mmlpq-2iEfG-zlMBGiohbQ    JCp7mO2gEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator                 Success       2026-12-01 16:13:51                      0                           0 
+   4149 NVAR2NS_Retrun_Orchestrator                          rLgkj-2iEfGcpusWuuQ_iQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:16                                                    
+   4150 NVAR_Extract_to_Land_ADW_Returns                     rSvOJu2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:17                     10                          10 
+   4151 NVAR_Prepare_ADW_for_NS_Returns                      rwx1FO2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:20                     10                           0 
+   4152 NVAR_Extract_to_Land_ADW_Returns                     rzZEuu2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:20                      0                           0 
+   4153 NVAR_Prepare_ADW_for_NS_Returns                      r4rNY-2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:21                      0                           0 
+   4154 NVAR_Extract_to_Land_ADW_Returns                     r7Kgtu2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:21                      0                           0 
+   4155 ADW_Send_for_NS_Return_Authorization_Orchestrator    tsEdhu2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:33                                                    
+   4156 ADW_Send_for_NS_Return_Authorization_Orchestrator    tvF8Hu2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:33                                                    
+   4157 ADW_Send_for_NS_Return_Authorization_Worker          twC92e2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:33                      0                           0 
+   4158 ADW_Send_for_NS_Return_Authorization_Worker          txYbYe2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:33                      1                           0 
+   4159 ADW_Send_for_NS_Return_Authorization_Worker          tx-RQ-2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:34                      0                           0 
+   4160 ADW_Send_for_NS_Return_Authorization_Worker          tyNh1-2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:34                      1                           0 
+   4161 ADW_Send_for_NS_Return_Authorization_Worker          t0bIXu2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:34                      1                           0 
+   4162 ADW_Send_for_NS_Return_Authorization_Worker          t0TMi-2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:34                      0                           0 
+   4163 NVAR_Prepare_ADW_for_NS_Returns                      uUB0l-2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:37                      8                           8 
+   4164 NVAR_Extract_to_Land_ADW_Returns                     uVWEBO2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:37                      0                           0 
+   4165 ADW_Send_for_NS_Return_Authorization_Orchestrator    uX_u1-2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:37                                                    
+   4166 ADW_Send_for_NS_Return_Authorization_Worker          uaGoP-2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:38                      3                           0 
+   4167 ADW_Send_for_NS_Return_Authorization_Worker          uaqB4u2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:38                      2                           0 
+   4168 ADW_Send_for_NS_Return_Authorization_Worker          ubP2-O2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:38                      2                           0 
+   4169 ADW_Send_for_NS_Return_Authorization_Worker          ubz35-2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:38                      2                           0 
+   4170 ADW_Send_for_NS_Return_Authorization_Worker          ucZHRu2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:38                      2                           0 
+   4171 NVAR_Prepare_ADW_for_NS_Returns                      wteYb-2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:53                      0                           0 
+   4172 NVAR_Extract_to_Land_ADW_Returns                     wwgeju2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:53                      0                           0 
+   4173 ADW_Send_for_NS_Return_Authorization_Orchestrator    wxq8Me2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:53                                                    
+   4174 ADW_Send_for_NS_Return_Authorization_Worker          wzgH9-2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:54                      3                           0 
+   4175 ADW_Send_for_NS_Return_Authorization_Worker          w0BFmu2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:54                      2                           0 
+   4176 ADW_Send_for_NS_Return_Authorization_Worker          w0gNYO2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:54                      2                           0 
+   4177 ADW_Send_for_NS_Return_Authorization_Worker          w1Bx_-2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:54                      2                           0 
+   4178 ADW_Send_for_NS_Return_Authorization_Worker          w1jWRe2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:17:54                      2                           0 
+   4179 NVAR_Prepare_ADW_for_NS_Returns                      zHfkPu2iEfG7ywO8occTIw    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:18:09                      0                           0 
+   4180 ADW_Send_for_NS_Return_Authorization_Orchestrator    zJquDe2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:18:10                                                    
+   4181 ADW_Send_for_NS_Return_Authorization_Worker          zMVAse2iEfG-zlMBGiohbQ    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:18:10                      3                           0 
+   4182 ADW_Send_for_NS_Return_Authorization_Worker          zM7dc-2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:18:10                      2                           0 
+   4183 ADW_Send_for_NS_Return_Authorization_Worker          zNjIhu2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:18:10                      2                           0 
+   4184 ADW_Send_for_NS_Return_Authorization_Worker          zOKMie2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:18:10                      2                           0 
+   4185 ADW_Send_for_NS_Return_Authorization_Worker          zOsYDe2iEfGO7MOnEV7MIg    rLgkj-2iEfGcpusWuuQ_iQ    NVAR2NS_Retrun_Orchestrator                   Success       2026-12-01 16:18:10                      2                           0 
+   4186 NS2NVAR_ItemReceipt_Orchestrator                     MDhuUu2kEfGcpusWuuQ_iQ    MDhuUu2kEfGcpusWuuQ_iQ    NS2NVAR_ItemReceipt_Orchestrator              Success       2026-12-01 16:28:06                                                    
+   4187 NS_Extract_to_Land_ADW_Transaction                   MSYqGu2kEfGO7MOnEV7MIg    MDhuUu2kEfGcpusWuuQ_iQ    NS2NVAR_ItemReceipt_Orchestrator              Success       2026-12-01 16:28:08                      8                           8 
+   4188 NS_Extract_to_Land_ADW_TransactionLine               MrnBp-2kEfG-zlMBGiohbQ    MDhuUu2kEfGcpusWuuQ_iQ    NS2NVAR_ItemReceipt_Orchestrator              Success       2026-12-01 16:28:10                     16                          16 
+   4189 NS_Prepare_ADW_for_NVAR_ItemReceipt                  O-qCeu2kEfG-zlMBGiohbQ    MDhuUu2kEfGcpusWuuQ_iQ    NS2NVAR_ItemReceipt_Orchestrator              Success       2026-12-01 16:28:26                      8                           8 
+   4190 NS2MS_SalesOrder_Orchestrator                        PCgTEO2iEfGcpusWuuQ_iQ    PCgTEO2iEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator                 Success       2026-12-01 16:28:50                                                    
+   4191 NS_Extract_to_Land_ADW_Transaction                   StLjNO2kEfG7ywO8occTIw    PCgTEO2iEfGcpusWuuQ_iQ    NS2MS_SalesOrder_Orchestrator                 Success       2026-12-01 16:28:51                      0                           0 
+
+49 rows selected. 
+
+==== X3: land rows (headers and lines) touched in the window, by key domain and driver job ====
+
+[1mWHAT[m      [1mKEY_DOMAIN[m                        [1mLAND_DRIVER_ID[m            [1mDRV_JOB[m                                 [1mN[m 
+_________ _________________________________ _________________________ ___________________________________ _____ 
+header    5318183-sb1.NS.ItemReceipt        MDhuUu2kEfGcpusWuuQ_iQ    NS2NVAR_ItemReceipt_Orchestrator        8 
+line      5318183-sb1.NS.ItemReceiptLine    MDhuUu2kEfGcpusWuuQ_iQ    NS2NVAR_ItemReceipt_Orchestrator       16 
+
+2 rows selected. 
+
+==== X4: watermark rows for ItemReceipt (expect 0 while the override flags are on) ====
+
+   [1mITEMRECEIPT_WATERMARK_ROWS[m 
+_____________________________ 
+                            0 
+
+1 row selected. 
+
+==== X5: eligible to send (must stay 0) ====
+
+   [1mELIGIBLE_TO_SEND[m 
+___________________ 
+                  0 
+
+1 row selected. 
+
+

@@ -1,0 +1,83 @@
+==== X1: last 2 landing runs and every job-audit row each one drove (UTC) ====
+
+   [1mRN[m [1mRUN_ID[m                    [1mJOB_NAME[m                                  [1mPROCESS_ID[m                [1mJOB_STATUS[m    [1mJS[m                         [1mJE[m                            [1mSRC_N[m    [1mTGT_N[m [1mMSG[m    
+_____ _________________________ _________________________________________ _________________________ _____________ __________________________ __________________________ ________ ________ ______ 
+    1 MDhuUu2kEfGcpusWuuQ_iQ    NS2NVAR_ItemReceipt_Orchestrator          MDhuUu2kEfGcpusWuuQ_iQ    Success       2026-12-01 16:28:06.862    2026-12-01 16:28:26.266                             
+    1 MDhuUu2kEfGcpusWuuQ_iQ    NS_Extract_to_Land_ADW_Transaction        MSYqGu2kEfGO7MOnEV7MIg    Success       2026-12-01 16:28:08.203    2026-12-01 16:28:10.695           8        8        
+    1 MDhuUu2kEfGcpusWuuQ_iQ    NS_Extract_to_Land_ADW_TransactionLine    MrnBp-2kEfG-zlMBGiohbQ    Success       2026-12-01 16:28:10.864    2026-12-01 16:28:12.813          16       16        
+    1 MDhuUu2kEfGcpusWuuQ_iQ    NS_Prepare_ADW_for_NVAR_ItemReceipt       O-qCeu2kEfG-zlMBGiohbQ    Success       2026-12-01 16:28:26.253    2026-12-01 16:28:26.794           8        8        
+    2 6lfyou1oEfGcpusWuuQ_iQ    NS2NVAR_ItemReceipt_Orchestrator          6lfyou1oEfGcpusWuuQ_iQ    Success       2026-12-01 09:23:49.302    2026-12-01 09:24:08.272                             
+    2 6lfyou1oEfGcpusWuuQ_iQ    NS_Extract_to_Land_ADW_Transaction        6uSimu1oEfG-zlMBGiohbQ    Success       2026-12-01 09:23:50.035    2026-12-01 09:23:52.494           8        8        
+    2 6lfyou1oEfGcpusWuuQ_iQ    NS_Extract_to_Land_ADW_TransactionLine    7IP6wO1oEfG-zlMBGiohbQ    Success       2026-12-01 09:23:52.798    2026-12-01 09:23:56.081          16       16        
+    2 6lfyou1oEfGcpusWuuQ_iQ    NS_Prepare_ADW_for_NVAR_ItemReceipt       9ccyX-1oEfGO7MOnEV7MIg    Success       2026-12-01 09:24:08.262    2026-12-01 09:24:08.877           8        8        
+
+8 rows selected. 
+
+==== X2: INT2 send integrations ever audited (must stay 0 rows) ====
+
+[1mJOB_NAME[m                                      [1mPROCESS_ID[m                [1mDRIVER_ID[m                 [1mJOB_STATUS[m    [1mJS[m                     
+_____________________________________________ _________________________ _________________________ _____________ ______________________ 
+ADW_Send_for_NVAR_ItemReceipt_Orchestrator    8dhmve2fEfG-zlMBGiohbQ    8dhmve2fEfG-zlMBGiohbQ    Success       2026-12-01 15:57:44    
+ADW_Send_for_NVAR_ItemReceipt_Worker          8osUeO2fEfGO7MOnEV7MIg    8dhmve2fEfG-zlMBGiohbQ    Success       2026-12-01 15:57:45    
+
+2 rows selected. 
+
+==== X3: timing per run (seconds, UTC). Pass: wait_after_hdr_s >= 15, lines_before_prep = YES, landing_after_lines = YES ====
+
+   [1mRN[m [1mRUN_ID[m                    [1mRUN_STATUS[m       [1mN_HDR_JOBS[m    [1mN_LINE_JOBS[m    [1mN_PREP_JOBS[m [1mHDR_PID[m                   [1mLINE_PID[m                  [1mPREP_PID[m                  [1mPREP_STATUS[m       [1mRUN_S[m    [1mWAIT_AFTER_HDR_S[m [1mLINES_BEFORE_PREP[m    [1mLANDING_AFTER_LINES[m    
+_____ _________________________ _____________ _____________ ______________ ______________ _________________________ _________________________ _________________________ ______________ ________ ___________________ ____________________ ______________________ 
+    1 MDhuUu2kEfGcpusWuuQ_iQ    Success                   1              1              1 MSYqGu2kEfGO7MOnEV7MIg    MrnBp-2kEfG-zlMBGiohbQ    O-qCeu2kEfG-zlMBGiohbQ    Success            19.4                15.6 YES                  YES                    
+    2 6lfyou1oEfGcpusWuuQ_iQ    Success                   1              1              1 6uSimu1oEfG-zlMBGiohbQ    7IP6wO1oEfG-zlMBGiohbQ    9ccyX-1oEfGO7MOnEV7MIg    Success              19                15.8 YES                  YES                    
+
+2 rows selected. 
+
+==== X4: prep headers vs the newest run. Pass: 6 rows Hold, every *_ok = Y, recv = from_run, wid NULL, rc 0 ====
+
+   [1mITEM_RECEIPT_ID[m [1mTRANID[m       [1mST[m      [1mPREP_DRV_OK[m    [1mLAND_DRV_OK[m    [1mPREP_PID_OK[m    [1mHDR_PID_OK[m    [1mUUID_OK[m       [1mRECV[m    [1mFROM_RUN[m    [1mLANDED_BEFORE_PREP[m    [1mWITH_STATUS[m [1mWID[m       [1mRC[m [1mPDT[m                        [1mREASON[m                                                          
+__________________ ____________ _______ ______________ ______________ ______________ _____________ __________ _______ ___________ _____________________ ______________ ______ _____ __________________________ _______________________________________________________________ 
+             23185 IR0000084    Hold    Y              Y              Y              Y             n/a              1           1                     1              0            0 2026-12-01 16:28:26.558    Narvar RMA number missing; Narvar store missing; Line status    
+             29804 IR0000107    Hold    Y              Y              Y              Y             Y                1           1                     1              0            0 2026-12-01 16:28:26.558    Narvar RMA number missing; Narvar store missing; Line status    
+             30306 IR0000108    Hold    Y              Y              Y              Y             Y                1           1                     1              0            0 2026-12-01 16:28:26.558    Narvar RMA number missing; Narvar store missing; Line status    
+             31753 IR0000112    Hold    Y              Y              Y              Y             Y                3           3                     3              0            0 2026-12-01 16:28:26.558    Narvar RMA number missing; Narvar store missing; Line status    
+             31854 IR0000114    Hold    Y              Y              Y              Y             Y                3           3                     3              0            0 2026-12-01 16:28:26.558    Narvar RMA number missing; Narvar store missing; Line status    
+             31855 IR0000115    Hold    Y              Y              Y              Y             Y                5           5                     5              0            0 2026-12-01 16:28:26.558    Narvar RMA number missing; Narvar store missing; Line status    
+             34607 IR0000120    Hold    Y              Y              Y              Y             Y                1           1                     1              0            0 2026-12-01 16:28:26.558    Narvar RMA number missing; Narvar store missing; Line status    
+             81378 IR0000127    Hold    Y              Y              Y              Y             n/a              1           1                     1              0            0 2026-12-01 16:28:26.558    Narvar RMA number missing; Narvar store missing; Line status    
+
+8 rows selected. 
+
+==== X5: query D with SCN and XID, 90-minute window (expect one Ready > Processing > Success cycle per page per run, nothing else) ====
+
+[1mVST[m                       [1mVERSIONS_STARTSCN[m [1mVET[m                    [1mXID[m                 [1mOP[m    [1mSTATUS[m        [1mIS_ACTIVE[m    [1mERR[m    
+______________________ ____________________ ______________________ ___________________ _____ _____________ ____________ ______ 
+                                            2026-12-01 16:28:05                              Success       true                
+2026-12-01 16:28:05          51313601751813 2026-12-01 16:28:08    1C001C0060020000    U     Ready         true                
+2026-12-01 16:28:08          51313601771192 2026-12-01 16:28:11    18000C00913F0000    U     Processing    true                
+2026-12-01 16:28:11          51313601782657                        2B00020030460000    U     Success       true                
+
+4 rows selected. 
+
+==== X6: watermark untouched (sc14 must stay false while the override is on): expect 0 ====
+
+   [1mITEMRECEIPT_WATERMARK_ROWS[m 
+_____________________________ 
+                            0 
+
+1 row selected. 
+
+==== X7: T2b without the package: call_reference_id recomputed in plain SQL (RFC 9562 v5) and vs Python ====
+
+   [1mITEM_RECEIPT_ID[m [1mTRANID[m       [1mST[m      [1mCRID[m                                    [1mSQL_UUID[m                                [1mPY_UUID[m                                 [1mT2B[m     
+__________________ ____________ _______ _______________________________________ _______________________________________ _______________________________________ _______ 
+             23185 IR0000084    Hold    27ee5ded-e65c-52a1-8d75-5787252f47f9    27ee5ded-e65c-52a1-8d75-5787252f47f9                                            PASS    
+             29804 IR0000107    Hold    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    ba67d5fc-ea1a-559e-8442-5dedfcc44b15    PASS    
+             30306 IR0000108    Hold    1a063027-a08a-532e-bc19-de4b621745f9    1a063027-a08a-532e-bc19-de4b621745f9    1a063027-a08a-532e-bc19-de4b621745f9    PASS    
+             31753 IR0000112    Hold    68304a97-b9cd-5a9a-ab41-1822c4bc09c8    68304a97-b9cd-5a9a-ab41-1822c4bc09c8    68304a97-b9cd-5a9a-ab41-1822c4bc09c8    PASS    
+             31854 IR0000114    Hold    34b6f88e-df9e-5d97-a334-81e7d27cb6a5    34b6f88e-df9e-5d97-a334-81e7d27cb6a5    34b6f88e-df9e-5d97-a334-81e7d27cb6a5    PASS    
+             31855 IR0000115    Hold    48b5f8a9-9920-5d88-90da-d47a1d5ccf94    48b5f8a9-9920-5d88-90da-d47a1d5ccf94    48b5f8a9-9920-5d88-90da-d47a1d5ccf94    PASS    
+             34607 IR0000120    Hold    cc769f2a-e98b-50fc-a2f5-122a0710eff3    cc769f2a-e98b-50fc-a2f5-122a0710eff3    cc769f2a-e98b-50fc-a2f5-122a0710eff3    PASS    
+             81378 IR0000127    Hold    ab4ca0a7-2b3b-562f-99eb-994223ae8aff    ab4ca0a7-2b3b-562f-99eb-994223ae8aff                                            PASS    
+
+8 rows selected. 
+
+

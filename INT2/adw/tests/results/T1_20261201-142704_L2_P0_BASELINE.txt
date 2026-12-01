@@ -1,0 +1,66 @@
+==== P0: dependent-integration row (expect exactly 1 row) ====
+
+[1mPARENT_DATA_DOMAIN[m    [1mDATA_DOMAIN[m        [1mSRC_SYSTEM_ID[m     [1mTGT_SYSTEM_ID[m            [1mSTATUS[m     [1mIS_ACTIVE[m    [1mINTEGRATION_CODE[m                 
+_____________________ __________________ _________________ ________________________ __________ ____________ ________________________________ 
+ItemReceipt           ItemReceiptLine    5318183-sb1.NS    monkey-sports-sbx.ADW    Success    true         NS_EXTR_TO_LAND_ADW_TRAN_LINE    
+
+==== E0: eligible to send (same rule as GET_ELIGIBLE_COUNT; must be 0) ====
+
+   [1mELIGIBLE_TO_SEND[m 
+___________________ 
+                  0 
+
+==== S0: prep headers by status ====
+
+[1mNVAR_LOAD_STATUS[m       [1mN[m [1mLAST_UPDATE_UTC[m                  
+___________________ ____ ________________________________ 
+Hold                   6 30-11-26 9:37:52.849548000 AM    
+
+==== B: headers and lines landed per run (6 test receipts) ====
+
+[1mWHAT[m       [1mLAND_DRIVER_ID[m                [1mN[m [1mFIRST_LANDED[m                     [1mLAST_LANDED[m                      
+__________ _________________________ _____ ________________________________ ________________________________ 
+headers    vOCzwe1dEfG_bvHglGCnEA        6 01-12-26 8:03:59.436000000 AM    01-12-26 8:03:59.436000000 AM    
+lines      vOCzwe1dEfG_bvHglGCnEA       14 01-12-26 8:04:04.067000000 AM    01-12-26 8:04:04.067000000 AM    
+
+==== B2: other item receipts landed (not the 6 test receipts) ====
+
+[1mLAND_DRIVER_ID[m               [1mN[m    [1mMIN_ID[m    [1mMAX_ID[m [1mLAST_LANDED[m                      
+_________________________ ____ _________ _________ ________________________________ 
+vOCzwe1dEfG_bvHglGCnEA       2     23185     81378 01-12-26 8:03:59.436000000 AM    
+
+==== R: prep run per receipt (after L3, prep_driver_id = landing instance ID; status must stay Hold) ====
+
+   [1mITEM_RECEIPT_ID[m [1mTRANID[m       [1mNVAR_LOAD_STATUS[m    [1mPREP_DRIVER_ID[m    [1mPREP_DATETIME[m                    [1mLAND_DRIVER_ID[m            [1mCALL_REFERENCE_ID[m    
+__________________ ____________ ___________________ _________________ ________________________________ _________________________ ____________________ 
+             29804 IR0000107    Hold                MANUAL-PREP       30-11-26 9:37:52.849548000 AM    puhNtefNEfG_bvHglGCnEA    29804                
+             30306 IR0000108    Hold                MANUAL-PREP       30-11-26 9:37:52.849548000 AM    puhNtefNEfG_bvHglGCnEA    30306                
+             31753 IR0000112    Hold                MANUAL-PREP       30-11-26 9:37:52.849548000 AM    puhNtefNEfG_bvHglGCnEA    31753                
+             31854 IR0000114    Hold                MANUAL-PREP       30-11-26 9:37:52.849548000 AM    puhNtefNEfG_bvHglGCnEA    31854                
+             31855 IR0000115    Hold                MANUAL-PREP       30-11-26 9:37:52.849548000 AM    puhNtefNEfG_bvHglGCnEA    31855                
+             34607 IR0000120    Hold                MANUAL-PREP       30-11-26 9:37:52.849548000 AM    puhNtefNEfG_bvHglGCnEA    34607                
+
+6 rows selected. 
+
+==== H: landing headers' prep status (Success after a prep run) ====
+
+      [1mID[m [1mTRANID[m       [1mPREP_STATUS[m      [1mLAND_DRIVER_ID[m            [1mLAST_UPDATE_DATE[m                 
+________ ____________ ________________ _________________________ ________________________________ 
+   23185 IR0000084    Ready to Sync    vOCzwe1dEfG_bvHglGCnEA    01-12-26 8:03:59.436000000 AM    
+   29804 IR0000107    Ready to Sync    vOCzwe1dEfG_bvHglGCnEA    01-12-26 8:03:59.436000000 AM    
+   30306 IR0000108    Ready to Sync    vOCzwe1dEfG_bvHglGCnEA    01-12-26 8:03:59.436000000 AM    
+   31753 IR0000112    Ready to Sync    vOCzwe1dEfG_bvHglGCnEA    01-12-26 8:03:59.436000000 AM    
+   31854 IR0000114    Ready to Sync    vOCzwe1dEfG_bvHglGCnEA    01-12-26 8:03:59.436000000 AM    
+   31855 IR0000115    Ready to Sync    vOCzwe1dEfG_bvHglGCnEA    01-12-26 8:03:59.436000000 AM    
+   34607 IR0000120    Ready to Sync    vOCzwe1dEfG_bvHglGCnEA    01-12-26 8:03:59.436000000 AM    
+   81378 IR0000127    Ready to Sync    vOCzwe1dEfG_bvHglGCnEA    01-12-26 8:03:59.436000000 AM    
+
+8 rows selected. 
+
+==== D: status changes on the dependent row, last 30 minutes ====
+
+[1mVERSIONS_STARTTIME[m    [1mVERSIONS_OPERATION[m    [1mSTATUS[m     
+_____________________ _____________________ __________ 
+                                            Success    
+
+
