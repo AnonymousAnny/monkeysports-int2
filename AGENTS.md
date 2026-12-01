@@ -33,7 +33,7 @@ This repository is the working record of **INT2** for the MonkeySports project (
   - any Narvar write. Each needs its own yes.
 - Change an existing OIC integration only through a new version unless the user says otherwise. Activate with Audit tracing.
 - Don't create new NetSuite test orders or RMAs; use the existing test records (HANDOFF §7).
-- Before ending a session, update HANDOFF §6 (state), §8 (next steps) and §10 (decisions).
+- Before ending a session, update HANDOFF §6 (state), §8 (next steps) and §10 (decisions), then commit and push (`git push` to the private repo `AnonymousAnny/monkeysports-int2`). Never `git add` anything `.gitignore` excludes.
 
 ## Not in this repository (kept locally or in the client's systems)
 - Client documents and raw exports (`reference/uploads/`: IDD, FLM, Excel extracts, OIC flow logs, CAR exports including the Stussy templates).
